@@ -1,0 +1,64 @@
+# Builds the C++ engine for the browser (WebAssembly) and publishes the web app on GitHub Pages.
+# After this runs, opening the Pages link starts the engine: no start.bat, no .exe, no server.
+#
+# One-time setup on GitHub: Settings -> Pages -> "Build and deployment" -> Source: "GitHub Actions".
+# Then every push to main rebuilds and redeploys (or run it by hand from the Actions tab).
+name: Build engine and deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  APP_DIR: .
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.64
+
+      - name: Compile the C++ engine to WebAssembly
+        run: bash "$APP_DIR/engine_server/wasm/build_wasm.sh"
+
+      - name: Upload the compiled engine (for running index.html from your own PC)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sle_engine
+          path: ${{ env.APP_DIR }}/engine/sle_engine.js
+
+      - name: Prepare the site
+        run: |
+          mkdir -p _site
+          cp -r "$APP_DIR/index.html" "$APP_DIR/css" "$APP_DIR/js" "$APP_DIR/assets" "$APP_DIR/engine" _site/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

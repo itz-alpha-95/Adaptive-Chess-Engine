@@ -8,9 +8,9 @@ GitHub compiles that file for you on every push (GitHub Actions), so you never n
 
 ## Put it on GitHub Pages (one-time setup)
 
-1. Push the whole project to your GitHub repository, including the hidden `.github` folder.
-   The workflow file is `.github/workflows/deploy-pages.yml`, at the root of the repository.
-   (It expects the app in `AdaptiveChessWeb_v3.2/AdaptiveChessWeb/`, as in this zip.)
+1. Push the whole project to your GitHub repository, including the hidden `.github` folder and the hidden
+   `.gitattributes` file. `index.html` and `.github/` must be at the top of
+   the repository (the workflow file is `.github/workflows/deploy-pages.yml`), as in this zip.
 2. On GitHub, open the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
    GitHub Pages needs a public repository on a free account.
 3. Open the **Actions** tab. The workflow "Build engine and deploy to GitHub Pages" runs on every
@@ -25,7 +25,7 @@ device starts its own bot). Export / Import Stats move a bot between browsers or
 
 1. In the **Actions** tab, open the latest run and download the artifact **sle_engine** (a zip with
    `sle_engine.js`).
-2. Put `sle_engine.js` in `AdaptiveChessWeb_v3.2/AdaptiveChessWeb/engine/`.
+2. Put `sle_engine.js` in a folder named `engine/` next to `index.html`.
 3. Double-click `index.html`. The engine runs inside the page.
    (Opened as a file, browsers do not allow background threads, so the page may pause for up to
    2 seconds while the bot thinks. On GitHub Pages it runs in the background.)
@@ -42,4 +42,4 @@ device starts its own bot). Export / Import Stats move a bot between browsers or
 ## Build the engine file yourself (optional)
 
 Install Emscripten (https://emscripten.org/docs/getting_started/downloads.html), activate it, then run
-`bash engine_server/wasm/build_wasm.sh` from `AdaptiveChessWeb_v3.2/AdaptiveChessWeb/`.
+`bash engine_server/wasm/build_wasm.sh` from the project folder (where `index.html` is).
